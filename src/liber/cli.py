@@ -21,7 +21,7 @@ from liber.extract import extract_pending
 from liber.inbox import add_files, add_note, inbox_status
 from liber import ledger as ledger_mod
 from liber.ledger import sweep
-from liber.scaffold import default_skills_dir, init_vault
+from liber.scaffold import default_skills_dir, init_vault, link_skills
 from liber.server.settings import load_ceilings, load_secrets, load_server_settings
 from liber.server.tokens import TokenStore
 
@@ -42,6 +42,21 @@ STATE_LABELS = {
 @app.callback()
 def _root() -> None:
     """liber: a personal knowledge base about you."""
+    _refresh_skill_links()
+
+
+def _refresh_skill_links() -> None:
+    """Keep the vault's skill symlinks pointing at this install, wherever it lives now.
+
+    Best effort: no configured vault, or a link liber won't touch, must not break the command.
+    """
+    try:
+        vault = resolve_vault()
+        changed = link_skills(vault, default_skills_dir())
+    except (LiberError, OSError):
+        return
+    if changed:
+        typer.echo(f"liber: relinked skills: {', '.join(changed)}", err=True)
 
 
 @contextmanager
@@ -63,6 +78,19 @@ def init_cmd(path: Annotated[Path, typer.Argument(help="Where to create the vaul
     typer.echo(f"Created liber vault at {target}")
     typer.echo(f"Default vault set in {config}")
     typer.echo("Next: open it in Obsidian, add notes to inbox.md, then run /ingest in Claude Code there.")
+
+
+@app.command("link-skills")
+def link_skills_cmd() -> None:
+    """Point the vault's /ingest and /review skills at this liber install."""
+    with handle_errors():
+        vault = resolve_vault()
+        skills_dir = default_skills_dir()
+        changed = link_skills(vault, skills_dir)
+    if changed:
+        typer.echo(f"Linked {', '.join(changed)} → {skills_dir.resolve()}")
+    else:
+        typer.echo(f"Skills already linked to {skills_dir.resolve()}")
 
 
 @app.command("check")

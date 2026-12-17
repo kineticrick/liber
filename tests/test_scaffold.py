@@ -101,3 +101,81 @@ def test_init_creates_empty_ledger(vault):
     ledger = vault / "ledger.jsonl"
     assert ledger.is_file()
     assert ledger.read_text(encoding="utf-8") == ""
+
+
+def _link(vault, name):
+    return vault / ".claude" / "skills" / name
+
+
+def test_link_skills_is_a_noop_when_current(vault, fake_skills):
+    from liber.scaffold import link_skills
+
+    assert link_skills(vault, fake_skills) == []
+
+
+def test_link_skills_repairs_broken_and_stale_links(vault, fake_skills, tmp_path):
+    from liber.scaffold import link_skills
+
+    _link(vault, "ingest").unlink()
+    _link(vault, "ingest").symlink_to(tmp_path / "gone" / "ingest", target_is_directory=True)
+    _link(vault, "review").unlink()
+    assert link_skills(vault, fake_skills) == ["ingest", "review"]
+    for name in ("ingest", "review"):
+        assert _link(vault, name).resolve() == (fake_skills / name).resolve()
+
+
+def test_link_skills_follows_a_moved_repo(vault, fake_skills, tmp_path):
+    from liber.scaffold import link_skills
+
+    moved = tmp_path / "moved-skills"
+    fake_skills.rename(moved)
+    assert not (_link(vault, "ingest") / "SKILL.md").exists()
+    assert link_skills(vault, moved) == ["ingest", "review"]
+    assert (_link(vault, "ingest") / "SKILL.md").is_file()
+
+
+def test_link_skills_never_replaces_a_real_directory(vault, fake_skills):
+    from liber.scaffold import link_skills
+
+    _link(vault, "review").unlink()
+    _link(vault, "review").mkdir()
+    (_link(vault, "review") / "SKILL.md").write_text("my own", encoding="utf-8")
+    with pytest.raises(LiberError, match="review"):
+        link_skills(vault, fake_skills)
+    assert (_link(vault, "review") / "SKILL.md").read_text() == "my own"
+
+
+def test_any_command_relinks_skills(configured_vault, fake_skills, monkeypatch):
+    monkeypatch.setattr(liber.cli, "default_skills_dir", lambda: fake_skills)
+    _link(configured_vault, "ingest").unlink()
+    result = CliRunner().invoke(app, ["status"])
+    assert result.exit_code == 0, result.output
+    assert _link(configured_vault, "ingest").resolve() == (fake_skills / "ingest").resolve()
+    assert "relinked" in result.output
+
+
+def test_relinking_failure_does_not_break_commands(configured_vault, fake_skills, monkeypatch):
+    monkeypatch.setattr(liber.cli, "default_skills_dir", lambda: fake_skills)
+    _link(configured_vault, "review").unlink()
+    _link(configured_vault, "review").mkdir()
+    result = CliRunner().invoke(app, ["status"])
+    assert result.exit_code == 0, result.output
+
+
+def test_commands_work_without_a_vault(tmp_path, fake_skills, monkeypatch):
+    monkeypatch.setattr(liber.cli, "default_skills_dir", lambda: fake_skills)
+    result = CliRunner().invoke(app, ["init", str(tmp_path / "fresh")])
+    assert result.exit_code == 0, result.output
+
+
+def test_cli_link_skills(configured_vault, fake_skills, monkeypatch):
+    monkeypatch.setattr(liber.cli, "default_skills_dir", lambda: fake_skills)
+    _link(configured_vault, "review").unlink()
+    _link(configured_vault, "review").mkdir()
+    result = CliRunner().invoke(app, ["link-skills"])
+    assert result.exit_code == 1
+    assert "review" in result.output
+    _link(configured_vault, "review").rmdir()
+    result = CliRunner().invoke(app, ["link-skills"])
+    assert result.exit_code == 0, result.output
+    assert _link(configured_vault, "review").is_symlink()

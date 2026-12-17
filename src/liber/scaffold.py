@@ -43,14 +43,30 @@ def _copy_tree(src: Traversable, dest: Path, today: date) -> None:
             target.write_text(_render(item.read_text(encoding="utf-8"), today), encoding="utf-8")
 
 
-def link_skills(vault: Path, skills_dir: Path) -> None:
+def link_skills(vault: Path, skills_dir: Path) -> list[str]:
+    """Point the vault's `.claude/skills/<name>` symlinks at `skills_dir`.
+
+    Idempotent: creates missing links and repairs broken or stale ones (e.g. after the
+    liber repo moves), leaving correct ones alone. Never replaces a real file or directory.
+    Returns the names it (re)linked.
+    """
     for name in SKILL_NAMES:
         if not (skills_dir / name / "SKILL.md").is_file():
             raise LiberError(f"skill '{name}' not found at {skills_dir / name}")
     dest = vault / ".claude" / "skills"
     dest.mkdir(parents=True, exist_ok=True)
+    changed = []
     for name in SKILL_NAMES:
-        (dest / name).symlink_to((skills_dir / name).resolve(), target_is_directory=True)
+        link, target = dest / name, (skills_dir / name).resolve()
+        if link.is_symlink():
+            if Path(os.readlink(link)) == target:
+                continue
+            link.unlink()
+        elif link.exists():
+            raise LiberError(f"{link} is not a symlink; move it aside so liber can link the '{name}' skill")
+        link.symlink_to(target, target_is_directory=True)
+        changed.append(name)
+    return changed
 
 
 def _git(vault: Path, *args: str, env: dict | None = None) -> subprocess.CompletedProcess:

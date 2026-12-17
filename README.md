@@ -33,7 +33,7 @@ cd ~/code/apps/liber
 uv tool install --editable .
 ```
 
-The `--editable` install matters. Your vault's skills are symlinks into this repo, so updating the repo updates the skills everywhere.
+The `--editable` install matters. Your vault's skills are symlinks into this repo, so updating the repo updates the skills everywhere. If you move the repo, reinstall from the new location; the next `liber` command repoints the vault's skill links (or run `liber link-skills`).
 
 Editable installs pick up code changes but not new dependencies. After pulling changes that add dependencies, re-run the install with `--force`, adding any extras you use (for example `uv tool install --editable '.[voice]' --force`). A `ModuleNotFoundError` from `liber` usually means this step is due.
 
@@ -341,6 +341,7 @@ GitHub sign-ins last up to a year. They end when you run `liber logout-all`, rem
 | Command | What it does |
 |---|---|
 | `liber init <path>` | Create a new vault and make it the default |
+| `liber link-skills` | Point the vault's `/ingest` and `/review` skills at this install. Every `liber` command also does this quietly, so a moved repo fixes itself |
 | `liber note "text"` | Add a dated note to `inbox.md` |
 | `liber add <file>…` | Copy documents into `inbox/`, never overwriting |
 | `liber status` | Show waiting notes, documents (and whether they've been converted to text), and sync conflicts |
