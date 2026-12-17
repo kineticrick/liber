@@ -3812,7 +3812,7 @@ Talk instead of typing. `liber interview` opens a page in your browser where a v
 
 **Set up once**
 ```bash
-cd ~/code/python/liber && uv tool install --editable '.[voice]'
+cd ~/code/apps/liber && uv tool install --editable '.[voice]'
 liber interview --setup     # your first name, OpenAI key (GPT-Live-1 access), Anthropic key
 ```
 The keys are stored in `~/.config/liber/secrets.toml` (mode 600). `OPENAI_API_KEY` and `ANTHROPIC_API_KEY` override them.
@@ -3921,7 +3921,7 @@ Claude-Session: https://claude.ai/code/session_01LQ4ZT31spDEH82R7AvBdmV"
 
 ## After the plan: owner steps (not a subagent task)
 
-1. `cd ~/code/python/liber && uv tool install --editable '.[voice]'`
+1. `cd ~/code/apps/liber && uv tool install --editable '.[voice]'`
 2. `liber interview --setup`
 3. `uv run pytest -m live`
 4. Walk through `docs/manual-test/INTERVIEW-CHECKLIST.md`.

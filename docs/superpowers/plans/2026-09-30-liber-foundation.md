@@ -3018,8 +3018,8 @@ Planned later: an MCP access server so agents can query the vault directly, and 
 Requires [uv](https://docs.astral.sh/uv/), git, and [Claude Code](https://claude.com/claude-code). Optional: `wl-copy` or `xclip` for `liber bundle --copy`.
 
 ```bash
-git clone <this repo> ~/code/python/liber
-cd ~/code/python/liber
+git clone <this repo> ~/code/apps/liber
+cd ~/code/apps/liber
 uv tool install --editable .
 ```
 
@@ -3155,6 +3155,6 @@ Claude-Session: https://claude.ai/code/session_01LQ4ZT31spDEH82R7AvBdmV"
 
 These steps change the user's machine and real data, so the user does them (or confirms them) after all tasks pass:
 
-1. Rename the repo folder: `mv ~/code/python/persona ~/code/python/liber`. This must happen **before** the editable install, because the vault's skill symlinks point into this folder.
-2. `cd ~/code/python/liber && uv tool install --editable .`
+1. Rename the repo folder: `mv ~/code/python/persona ~/code/apps/liber`. This must happen **before** the editable install, because the vault's skill symlinks point into this folder.
+2. `cd ~/code/apps/liber && uv tool install --editable .`
 3. `liber init ~/liber-vault`, then follow the README's Obsidian Sync steps.

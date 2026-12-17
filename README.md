@@ -28,8 +28,8 @@ Every AI tool can reach the vault through liber's MCP server: Claude Code and Cl
 Requires [uv](https://docs.astral.sh/uv/), git (with `user.name` and `user.email` set, since ingest makes commits), and [Claude Code](https://claude.com/claude-code). Optional: `wl-copy` or `xclip` for `liber bundle --copy`.
 
 ```bash
-git clone <this repo> ~/code/python/liber
-cd ~/code/python/liber
+git clone <this repo> ~/code/apps/liber
+cd ~/code/apps/liber
 uv tool install --editable .
 ```
 
@@ -175,7 +175,7 @@ Talk instead of typing. `liber interview` opens a page in your browser where a v
 
 **Set up once**
 ```bash
-cd ~/code/python/liber && uv tool install --editable '.[voice]'
+cd ~/code/apps/liber && uv tool install --editable '.[voice]'
 liber interview --setup     # after liber init: your first name, OpenAI key (GPT-Live-1 access), Anthropic key
 ```
 The keys are stored in `~/.config/liber/secrets.toml` (mode 600). `OPENAI_API_KEY` and `ANTHROPIC_API_KEY` override them.
@@ -203,7 +203,7 @@ Podcasts, talks and workshops you've given are good material twice over: they ca
 
 **Set up once**
 ```bash
-cd ~/code/python/liber && uv tool install --editable '.[transcribe]' --force   # add voice too if you use it: '.[voice,transcribe]'
+cd ~/code/apps/liber && uv tool install --editable '.[transcribe]' --force   # add voice too if you use it: '.[voice,transcribe]'
 ```
 - Sign up at [AssemblyAI](https://www.assemblyai.com) and add your key to `~/.config/liber/secrets.toml` (mode 600) as `assemblyai_api_key = "…"`. `ASSEMBLYAI_API_KEY` overrides it.
 - YouTube downloads need a JavaScript runtime: [Node.js](https://nodejs.org) or [Deno](https://deno.com).

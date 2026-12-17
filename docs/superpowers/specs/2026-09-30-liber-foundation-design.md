@@ -66,7 +66,7 @@ multi-user use, automatic or unattended ingest.
 
 | Repo | Path | Contents |
 |---|---|---|
-| Code | `~/code/python/liber` (currently `persona/`, to be renamed) | Python CLI, skills, tests, README |
+| Code | `~/code/apps/liber` (currently `persona/`, to be renamed) | Python CLI, skills, tests, README |
 | Vault | `~/liber-vault` (user-chosen) | The user's content: private git repo and Obsidian vault |
 
 Keeping the two apart keeps personal data out of the code's history, keeps the vault
